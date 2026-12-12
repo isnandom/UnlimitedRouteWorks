@@ -4,6 +4,9 @@
  */
 package app;
 
+import java.util.ArrayList;
+import java.util.Random;
+
 /**
  *
  * @author Ferca
@@ -16,6 +19,8 @@ public class Mapa {
     
     Coordenada origen;
     Coordenada destino;
+    
+    static Random rnd = new Random();
    
     // Constructores y Metodos
     public Mapa(int filas, int columnas) {
@@ -94,7 +99,7 @@ public class Mapa {
         return false;
     }
     
-    public boolean colocarObstaculos(Coordenada posicion) {
+    public boolean colocarObstaculo(Coordenada posicion) {
         if (posicion == null) {
             return false;
         }
@@ -105,35 +110,103 @@ public class Mapa {
         }
         return false;
     }
-
-    @Override
-    public String toString() {
-        String terreno_string = "    ";
+    
+    public boolean quitarObstaculo(Coordenada posicion) {
+        if (posicion == null) {
+            return false;
+        }
+        
+        if (esValida(posicion) && terreno[posicion.getFila()][posicion.getColumna()] == '#') {
+            terreno[posicion.getFila()][posicion.getColumna()] = '.';
+            return true;
+        }
+        return false;        
+    }
+    
+    public int contarObstaculos() {
+        int contador = 0;
+        
+        for (int i = 0; i < filas; i++) {
+            for (int j = 0; j < columnas; j++) {
+                if (terreno[i][j] == '#') {
+                    contador++;
+                }
+            }
+        }
+        return contador;        
+    }
+    
+    public boolean generarObstaculos(int cantidad) {
+        if (cantidad < 1 || cantidad > filas * columnas - 2 - contarObstaculos()) {
+            return false;
+        }
+        
+        
+        int contador_obstaculos = 0;
+        int columna_random;
+        int fila_random;
+        
+        while (contador_obstaculos < cantidad) {
+            columna_random = rnd.nextInt(0, columnas);
+            fila_random = rnd.nextInt(0, filas);
+            
+            if (colocarObstaculo(new Coordenada(fila_random,columna_random))) {
+                contador_obstaculos ++;
+            }          
+            
+        }
+        return true;        
+    }
+    
+    public String representarRecorrido(ArrayList<Coordenada> ruta) {
+        boolean[][] recorrido = new boolean[filas][columnas];
+        
+        if (ruta != null) {
+            
+            for (int i = 0; i < ruta.size(); i++) {
+            Coordenada posicion = ruta.get(i);
+            
+                if (esLibre(posicion)) {
+                    recorrido[posicion.getFila()][posicion.getColumna()] = true;
+                }
+            }            
+        }
+        
+        String representar_string = "     ";
         
         for (int i = 0; i < columnas; i++) {
-            terreno_string += String.format("%5d", i+1);
+            representar_string += String.format("%5d", i+1);
         }
-        terreno_string += "\n";
+        representar_string += "\n";
         
-        for (int i = 0; i < terreno.length; i++) {
-            terreno_string += String.format("%5d", i+1);
-            for (int j = 0; j < terreno[i].length; j++) {
+        for (int i = 0; i < filas; i++) {
+            representar_string += String.format("%5d", i+1);
+            for (int j = 0; j < columnas; j++) {
                 
                 Coordenada actual = new Coordenada(i,j);
                 
                 if (actual.coincide(origen)) {
-                    terreno_string += String.format("%5s", "A ");
+                    representar_string += String.format("%5s", "A");
                     
                 } else if (actual.coincide(destino)) {
-                    terreno_string += String.format("%5s", "B ");
+                    representar_string += String.format("%5s", "B");
+                    
+                } else if (recorrido[i][j]) {
+                    representar_string += String.format("%5s", "*");
+                    
                 } else {
-                    terreno_string += String.format("%5s", ". ");
-                }
-                
+                    representar_string += String.format("%5s", terreno[i][j]);
+                }                
             }
-            terreno_string += "\n";
+            representar_string += "\n";
         }
-        return terreno_string;        
+        return representar_string;
+    }
+         
+
+    @Override
+    public String toString() {
+        return representarRecorrido(null);
     }
     
     
