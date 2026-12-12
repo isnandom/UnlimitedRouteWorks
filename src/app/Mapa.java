@@ -78,6 +78,33 @@ public class Mapa {
         return esValida(posicion) && terreno[posicion.
                getFila()][posicion.getColumna()] == '.';        
     }
+    
+    public boolean definirPuntos(Coordenada origen, Coordenada destino) {
+        if (origen == null || destino == null) {
+            return false;
+        }
+        
+        if (esLibre(origen) && esLibre(destino)
+                && !origen.coincide(destino)) {
+            this.origen = origen;
+            this.destino = destino;
+            
+            return true;
+        }
+        return false;
+    }
+    
+    public boolean colocarObstaculos(Coordenada posicion) {
+        if (posicion == null) {
+            return false;
+        }
+        
+        if (esLibre(posicion) && !posicion.coincide(origen) && !posicion.coincide(destino)) {
+            terreno[posicion.getFila()][posicion.getColumna()] = '#';
+            return true;
+        }
+        return false;
+    }
 
     @Override
     public String toString() {
