@@ -17,10 +17,10 @@ public class Mapa {
     private int filas;
     private int columnas;
     
-    Coordenada origen;
-    Coordenada destino;
+    private Coordenada origen;
+    private Coordenada destino;
     
-    static Random rnd = new Random();
+    private static Random rnd = new Random();
    
     // Constructores y Metodos
     public Mapa(int filas, int columnas) {
