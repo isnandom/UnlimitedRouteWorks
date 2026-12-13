@@ -123,6 +123,7 @@ public class Mapa {
         return false;        
     }
     
+    
     public int contarObstaculos() {
         int contador = 0;
         
@@ -159,6 +160,7 @@ public class Mapa {
     }
     
     public String representarRecorrido(ArrayList<Coordenada> ruta) {
+        
         boolean[][] recorrido = new boolean[filas][columnas];
         
         if (ruta != null) {
@@ -192,7 +194,7 @@ public class Mapa {
                     representar_string += String.format("%5s", "B");
                     
                 } else if (recorrido[i][j]) {
-                    representar_string += String.format("%5s", "*");
+                    representar_string += "\u001B[32m" + String.format("%5s", "*") + "\u001B[0m";
                     
                 } else {
                     representar_string += String.format("%5s", terreno[i][j]);

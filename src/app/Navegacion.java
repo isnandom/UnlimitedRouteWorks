@@ -43,7 +43,7 @@ public class Navegacion {
             
     public Ruta buscarRuta(Mapa mapa){
         if (mapa == null) {
-            return null;
+            return new Ruta();
         }
         
         int[][] distancias = new int[mapa.getFilas()][mapa.getColumnas()];
@@ -86,23 +86,24 @@ public class Navegacion {
         }
         Coordenada destino = mapa.getDestino();
         if (distancias[destino.getFila()][destino.getColumna()] == -1) {
-            //No hay una ruta posible.
+            return new Ruta(false, new ArrayList<>(), exploradas);      
         }
         ArrayList<Coordenada> recorrido = reconstruirRecorrido(mapa, distancias);
         
+        return new Ruta(true, recorrido, exploradas);
     }
     
     private ArrayList<Coordenada> reconstruirRecorrido(Mapa mapa,int[][] distancias){
         ArrayList<Coordenada> recorrido = new ArrayList<>();
         
         Coordenada actual = mapa.getDestino();
-        
+        boolean anteriorEncontrado;
         
             
         if (distancias[actual.getFila()][actual.getColumna()] != -1) {
             recorrido.add(actual);
             while(!actual.coincide(mapa.getOrigen())){
-
+                anteriorEncontrado = false;
                 ArrayList<Coordenada> vecinos = obtenerVecinos(mapa, actual);
                 
                 for (Coordenada vecino : vecinos) {
@@ -111,11 +112,13 @@ public class Navegacion {
                             distancias[actual.getFila()][actual.getColumna()]-1) {
                         actual = vecino;
                         recorrido.add(0, vecino);
+                        anteriorEncontrado = true;
+
                         break;
                     }
                 }
-                if (actual == mapa.getDestino()) {
-                    break;
+                if (!anteriorEncontrado) {
+                    return new ArrayList<>();
                 }
             }
         }
