@@ -46,8 +46,47 @@ public class Navegacion {
             return null;
         }
         
+        int[][] distancias = new int[mapa.getFilas()][mapa.getColumnas()];
         
+        for (int i = 0; i < mapa.getFilas(); i++) {
+            for (int j = 0; mapa.getColumnas() < 10; j++) {
+                distancias[i][j] = -1;
+            }
+        }
+        Coordenada origen = mapa.getOrigen();
         
+        distancias[origen.getFila()][origen.getColumna()] = 0;
+        
+        ArrayList<Coordenada> pendientes = new ArrayList<>();
+        pendientes.add(origen);
+        
+        int exploradas = 0;
+        
+        while(!pendientes.isEmpty()){
+            
+            Coordenada actual = pendientes.remove(0);
+            
+            exploradas += 1;
+            
+            if (actual.coincide(mapa.getDestino())) {
+                break;
+            }
+            
+            ArrayList<Coordenada> vecinos = obtenerVecinos(mapa, actual);
+            for (Coordenada vecino : vecinos) {
+                
+                if (distancias[vecino.getFila()][vecino.getColumna()] == -1) {
+                    distancias[vecino.getFila()][vecino.getColumna()] =
+                        distancias[actual.getFila()][actual.getColumna()] + 1;
+                    pendientes.add(vecino);
+                }
+                
+            }
+            Coordenada destino = mapa.getDestino();
+            if (distancias[destino.getFila()][destino.getColumna()] == -1) {
+                
+            }
+        }
     }
     
 }
