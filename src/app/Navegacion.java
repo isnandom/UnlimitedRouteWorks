@@ -49,7 +49,7 @@ public class Navegacion {
         int[][] distancias = new int[mapa.getFilas()][mapa.getColumnas()];
         
         for (int i = 0; i < mapa.getFilas(); i++) {
-            for (int j = 0; mapa.getColumnas() < 10; j++) {
+            for (int j = 0; j < mapa.getColumnas(); j++) {
                 distancias[i][j] = -1;
             }
         }
@@ -82,11 +82,45 @@ public class Navegacion {
                 }
                 
             }
-            Coordenada destino = mapa.getDestino();
-            if (distancias[destino.getFila()][destino.getColumna()] == -1) {
+           
+        }
+        Coordenada destino = mapa.getDestino();
+        if (distancias[destino.getFila()][destino.getColumna()] == -1) {
+            //No hay una ruta posible.
+        }
+        ArrayList<Coordenada> recorrido = reconstruirRecorrido(mapa, distancias);
+        
+    }
+    
+    private ArrayList<Coordenada> reconstruirRecorrido(Mapa mapa,int[][] distancias){
+        ArrayList<Coordenada> recorrido = new ArrayList<>();
+        
+        Coordenada actual = mapa.getDestino();
+        
+        
+            
+        if (distancias[actual.getFila()][actual.getColumna()] != -1) {
+            recorrido.add(actual);
+            while(!actual.coincide(mapa.getOrigen())){
+
+                ArrayList<Coordenada> vecinos = obtenerVecinos(mapa, actual);
                 
+                for (Coordenada vecino : vecinos) {
+
+                    if (distancias[vecino.getFila()][vecino.getColumna()] == 
+                            distancias[actual.getFila()][actual.getColumna()]-1) {
+                        actual = vecino;
+                        recorrido.add(0, vecino);
+                        break;
+                    }
+                }
+                if (actual == mapa.getDestino()) {
+                    break;
+                }
             }
         }
+        return recorrido;
+        
     }
     
 }

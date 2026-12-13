@@ -20,8 +20,11 @@ public class Ruta {
     
     
     public Ruta(){
-        this.distancia = -1;
-        this.exploradas = 0;
+        encontrada = false;
+        recorrido = new ArrayList<>();
+        distancia = -1;
+        exploradas = 0;
+        
     }
     
     public Ruta(boolean encontrada, 
