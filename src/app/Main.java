@@ -28,15 +28,69 @@ public class Main {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        mostrarMenu();
-        crearMapa(leer);
+        int opcion;
+        String mensaje_opcion = "Ingrese una opcion: ";
+        
+        Mapa terreno = new Mapa();
+        Navegacion motor = new Navegacion();
+        Simulacion simulacion = new Simulacion();
+        
+        mostrarEncabezado();
+        
+        do {
+            System.out.println();
+            mostrarMenu();
+            
+            // Ingresar opcion del menu
+            opcion = leerEntero(leer, 0, 11, mensaje_opcion);
+            
+            if (opcion == 0) {
+                System.out.println(MORADO + "GRACIAS POR USAR [URW] :)" + RESET);
+                
+            } else if (opcion == 1) {
+                terreno = crearMapa(leer);
+                
+            } else if (opcion == 2) {
+                System.out.println();
+                System.out.println(terreno);
+                
+            } else if (opcion >= 3 && opcion <= 7) {
+                editarMapa(leer, terreno, opcion);
+                
+            } else if (opcion == 8) {
+                buscarYMostrar(terreno, motor);
+                
+            } else if (opcion == 9) {
+                ejecutarSimulaciones(leer, motor, simulacion);
+                
+            } else if (opcion == 10) {
+                if (simulacion.getCantidadResultados() > 0) {
+                    System.out.println();
+                    System.out.println(simulacion);
+                    
+                } else {
+                    System.out.println(ROJO + "Aun no se han realizado simulaciones." + RESET);
+                }
+                
+            } else {
+                System.out.println();
+                if (simulacion.reiniciarEstadisticas()) {
+                    System.out.println(VERDE + "Estadisticas reiniciadas correctamente." + RESET);
+                    
+                } else {
+                    System.out.println(ROJO + "No existen estadisticas para eliminar." + RESET);
+                }
+            }
+           
+            
+            
+            
+        } while (opcion != 0);
+        
         
     }
     
-    
-    
-    private static void mostrarMenu() {
-        
+    private static void mostrarEncabezado() {
         String menu_encabezado = 
         """
         %s
@@ -53,6 +107,17 @@ public class Main {
         
         """;
         
+        
+        // Imprimir Encabezado
+        System.out.printf(menu_encabezado, "=".repeat(53) , "=".repeat(53) 
+                          , ROJO_NEGRITA + "UNLIMITED ROUTE WORKS" + RESET, ROJO_NEGRITA
+                          + "(URW)" + RESET, GRIS + "V1.0" + RESET, "=".repeat(53)
+                          , "=".repeat(53));
+        
+    }
+    
+    private static void mostrarMenu() {        
+                
         String menu_terreno = 
         """
                         %s        
@@ -62,7 +127,8 @@ public class Main {
         %s Definir origen y destino
         %s Colocar obstaculo
         %s Quitar Obstaculo
-        %s Generar obstaculos aleatorios 
+        %s Generar obstaculos aleatorios
+        %s Eliminar todos los obstaculos
         
         """;
         
@@ -73,6 +139,7 @@ public class Main {
         %s Buscar ruta optima
         %s Ejecutar simulaciones
         %s Mostrar estadisticas
+        %s Reiniciar estadisticas
         
         """;
         
@@ -84,26 +151,21 @@ public class Main {
         
         """;
         
-        // Imprimir Encabezado
-        System.out.printf(menu_encabezado, "=".repeat(53) , "=".repeat(53) 
-                          , ROJO_NEGRITA + "UNLIMITED ROUTE WORKS", ROJO_NEGRITA
-                          + "(URW)" + RESET, GRIS + "V1.0" + RESET, "=".repeat(53)
-                          , "=".repeat(53));
-        
         // Imprimir segundo menu
         System.out.printf(menu_terreno, AZUL + "GESTION DEL TERRENO" + RESET,
                           "-".repeat(53), AZUL + "[1]" + RESET, AZUL + "[2]" 
                           + RESET, AZUL + "[3]" + RESET, AZUL + "[4]" + RESET,
-                          AZUL + "[5]" + RESET, AZUL + "[6]" + RESET);
+                          AZUL + "[5]" + RESET, AZUL + "[6]" + RESET, AZUL + "[7]" + RESET);
         
         // Imprimir tercer menu
         System.out.printf(menu_navegacion, VERDE + "MOTOR DE NAVEGACION"
-                          + RESET, "-".repeat(53), VERDE + "[7]" + RESET, 
-                          VERDE + "[8]" + RESET, VERDE + "[9]" + RESET);
+                          + RESET, "-".repeat(53), VERDE + "[8]" + RESET, 
+                          VERDE + "[9]" + RESET, VERDE + "[10]" + RESET, 
+                          VERDE + "[11]" + RESET);
         
         // Imprimir menu de salir
         System.out.printf(seccion_salir, "=".repeat(53), ROJO_NEGRITA + "[0]"
-                          + RESET, "=".repeat(53));
+                          + RESET, "=".repeat(53));        
     }
     
     private static int leerEntero(Scanner leer, int min, int max, String mensaje) {            
@@ -172,16 +234,22 @@ public class Main {
     private static void editarMapa(Scanner leer, Mapa mapa, int opcion) {
         // 3 4 5 6
         
+        System.out.println(mapa);
+        System.out.println();
+        
         switch (opcion) {
             
-            case 3 -> {
-                System.out.println(mapa);
+            case 3 -> {                
                 
-                System.out.println("Modifique el nuevo origen:");                
-                Coordenada origen = leerCoordenada(leer, mapa);   
+                System.out.println("Ingrese el nuevo origen");                
+                Coordenada origen = leerCoordenada(leer, mapa);
                 
-                System.out.println("Modifique el nuevo destino:");
+                System.out.println();
+                
+                System.out.println("Ingrese el nuevo destino");
                 Coordenada destino = leerCoordenada(leer, mapa);
+                
+                System.out.println();
                 
                 if (mapa.definirPuntos(origen, destino)) {
                     System.out.println(VERDE + "Se pudieron cambiar los puntos correctamente." + RESET);
@@ -189,15 +257,16 @@ public class Main {
                     System.out.println(mapa);
                 }
                 else {
-                    System.out.println(ROJO + "No se pudieron cambiar los puntos.");
+                    System.out.println(ROJO + "No se pudieron cambiar los puntos." + RESET);
                 }
   
             } // Fin case 3            
                         
-            case 4 -> {                
-                System.out.println(mapa);
+            case 4 -> {              
                 
                 Coordenada posicion = leerCoordenada(leer, mapa);
+                
+                System.out.println();
                 
                 if (mapa.colocarObstaculo(posicion)) {
                     System.out.println(VERDE + "Obstaculo colocado." + RESET);
@@ -211,9 +280,10 @@ public class Main {
             } // Fin case 4            
                         
             case 5 -> {                
-                System.out.println(mapa);
                 
                 Coordenada posicion = leerCoordenada(leer, mapa);
+                
+                System.out.println();
                 
                 if (mapa.quitarObstaculo(posicion)) {
                     System.out.println(VERDE + "Se pudo quitar el obstaculo correctamente." + RESET);
@@ -228,6 +298,7 @@ public class Main {
             } // Fin case 5            
                         
             case 6 -> {
+                
                 String mensaje_cambios = "Ingrese la cantidad de obstaculos aleatorios: ";
                 
                 int disponibles =  mapa.getColumnas() * mapa.getFilas() - 2 - mapa.contarObstaculos();
@@ -239,6 +310,8 @@ public class Main {
                 
                 int cantidad_cambios = leerEntero(leer, 1, disponibles, mensaje_cambios);
                 
+                System.out.println();
+                
                 if (mapa.generarObstaculos(cantidad_cambios)) {
                     System.out.printf(VERDE + "Se pudieron generar %d obstaculos "
                                       + "aleatorios correctamente.%n" + RESET, cantidad_cambios);
@@ -247,14 +320,73 @@ public class Main {
                     
                 } else {
                     System.out.println(ROJO + "No se pudo generar los obstaculos." + RESET);
-                }
-                       
+                }                       
                 
             } // Fin case 6
+            
+            case 7 -> {
+                if (mapa.eliminarObstaculos()) {                   
+                    
+                    System.out.println(VERDE + "Se eliminaron todos los obstaculos." + RESET);
+                    
+                    System.out.println(mapa);
+                    
+                } else {
+                    System.out.println(ROJO + "El terreno no contiene obstaculos." + RESET);
+                }
+                
+            }
         }
        
     }
     
+    private static void buscarYMostrar(Mapa mapa, Navegacion motor) {
+        
+        System.out.println();
+        
+        Ruta resultado = motor.buscarRuta(mapa);
+        
+        System.out.println(mapa.representarRecorrido(resultado.getRecorrido()));        
+        System.out.println(resultado);
+    }
     
+    private static void ejecutarSimulaciones(Scanner leer, Navegacion motor, Simulacion simulacion) {
+        
+        String mensaje_simulaciones = "Ingrese la cantidad de simulaciones: ";
+        String mensaje_filas = "Ingrese la cantidad de filas: ";
+        String mensaje_columnas = "Ingrese la cantidad de columnas: ";
+        String mensaje_obstaculos = "Ingrese la cantidad de obstaculos: ";
+        
+        int cantidad = leerEntero(leer, 1, 100, mensaje_simulaciones);        
+        System.out.println();
+        
+        int filas = leerEntero(leer, 2, 50, mensaje_filas);        
+        System.out.println();
+        
+        int columnas = leerEntero(leer, 2, 50, mensaje_columnas);        
+        System.out.println();
+        
+        int obstaculos = leerEntero(leer, 0, filas * columnas - 2, mensaje_obstaculos);
+        System.out.println();
+        
+        for (int i = 0; i < cantidad; i++) {
+            
+            Mapa mapa = new Mapa(filas, columnas);
+            
+            if (obstaculos > 0) {
+                mapa.generarObstaculos(obstaculos);
+            }
+            
+            Ruta resultado = motor.buscarRuta(mapa);
+            
+            simulacion.registrarResultado(resultado);
+            
+            System.out.printf("Simulacion [%d/%d]: %s%n", i + 1, cantidad,
+                              resultado.isEncontrada() ? VERDE + "Exitosa"
+                              + RESET : ROJO + "Sin solucion" + RESET);
+        }
+        
+        System.out.println(VERDE + "Simulaciones realizadas correctamente." + RESET);
+    }    
     
 }

@@ -18,16 +18,28 @@ public class Simulacion {
     
     public Simulacion() {
     resultados = new ArrayList<>();
+    
     }
+    
     public void registrarResultado(Ruta ruta) {
         if (ruta != null) {
             resultados.add(ruta);
         }
     }
+    
+    public boolean reiniciarEstadisticas() {
+        if (resultados.isEmpty()) {
+            return false;
+        }
+        
+        resultados.clear();
+        return true;
+    }
 
     public int getCantidadResultados() {
         return resultados.size();
     }
+    
     public int contarExitos(){
         int exitos = 0;
         for (Ruta resultado : resultados) {
@@ -35,6 +47,7 @@ public class Simulacion {
         }
         return exitos;
     }
+    
     public double calcularTasaExito(){
         double tasaExito;
         if(resultados.isEmpty()) return -1;
@@ -42,6 +55,7 @@ public class Simulacion {
         tasaExito = ((double)contarExitos() / getCantidadResultados())*100;
         return tasaExito;
     }
+    
     public double calcularDistanciaPromedio(){
         int exitos = contarExitos();
         int distanciaTotal = 0;
@@ -57,6 +71,7 @@ public class Simulacion {
         }
         return (double)distanciaTotal / exitos;
     }
+    
     public double calcularExploradasPromedio(){
         
         
@@ -94,10 +109,10 @@ public class Simulacion {
                 exploradas = String.format("%.2f", calcularExploradasPromedio());
             }
         String reporte = """
-                        ========== REPORTE DE SIMULACIÓN ==========
-                        Total de búsquedas: %d
-                        Búsquedas exitosas: %d
-                        Tasa de éxito: %s
+                        ========== REPORTE DE SIMULACION ==========
+                        Total de busquedas: %d
+                        Busquedas exitosas: %d
+                        Tasa de exito: %s
                         Distancia promedio: %s
                         Posiciones exploradas promedio: %s
                         ===========================================

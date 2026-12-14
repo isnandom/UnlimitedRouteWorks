@@ -159,6 +159,20 @@ public class Mapa {
         return true;        
     }
     
+        public boolean eliminarObstaculos() {
+        if (contarObstaculos() == 0) {
+            return false;
+        }
+
+        for (int i = 0; i < filas; i++) {
+            for (int j = 0; j < columnas; j++) {
+                terreno[i][j] = '.';
+            }
+        }
+
+        return true;
+    }
+    
     public String representarRecorrido(ArrayList<Coordenada> ruta) {
         
         boolean[][] recorrido = new boolean[filas][columnas];
@@ -188,15 +202,19 @@ public class Mapa {
                 Coordenada actual = new Coordenada(i,j);
                 
                 if (actual.coincide(origen)) {
-                    representar_string += String.format("%5s", "A");
+                    representar_string += "\u001B[34m" + String.format("%5s", "A") + "\u001B[0m";
                     
                 } else if (actual.coincide(destino)) {
-                    representar_string += String.format("%5s", "B");
+                    representar_string += "\u001B[34m" + String.format("%5s", "B") + "\u001B[0m";
                     
                 } else if (recorrido[i][j]) {
                     representar_string += "\u001B[32m" + String.format("%5s", "*") + "\u001B[0m";
                     
-                } else {
+                } else if (terreno[i][j] == '#') {
+                    representar_string += "\u001B[31m" + String.format("%5s", terreno[i][j]) + "\u001B[0m";
+                }  
+                
+                else {
                     representar_string += String.format("%5s", terreno[i][j]);
                 }                
             }
