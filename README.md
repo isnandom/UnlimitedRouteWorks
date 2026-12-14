@@ -1,4 +1,4 @@
-![Unlimited Route Works (URW) · Programación I, UNITEC · Ruta de 12 pasos en un terreno de 6 × 9](assets/urw.png)
+![Unlimited Route Works (URW) · Ruta de 12 pasos entre A y B en un mapa de 6 × 9](assets/urw.png)
 
 <p align="center">
   <a href="#en-la-consola">Demostración</a> ·
