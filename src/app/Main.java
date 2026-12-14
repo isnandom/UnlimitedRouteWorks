@@ -60,7 +60,7 @@ public class Main {
         %s Crear nuevo terreno
         %s Mostrar terreno
         %s Definir origen y destino
-        %s Colocar obstaculos
+        %s Colocar obstaculo
         %s Quitar Obstaculo
         %s Generar obstaculos aleatorios 
         
@@ -157,6 +157,102 @@ public class Main {
         int columnas = leerEntero(leer, 2, 50, mensaje_columnas);
         
         return new Mapa(filas, columnas);
+    }
+    
+    private static Coordenada leerCoordenada(Scanner leer, Mapa mapa) {
+        String mensaje_filas = "Ingrese la fila: ";  
+        String mensaje_columnas = "Ingrese la columna: ";
+        
+        int fila = leerEntero(leer, 1, mapa.getFilas(), mensaje_filas);
+        int columna = leerEntero(leer, 1, mapa.getColumnas(), mensaje_columnas);
+        
+        return new Coordenada(fila - 1, columna - 1);        
+    }
+    
+    private static void editarMapa(Scanner leer, Mapa mapa, int opcion) {
+        // 3 4 5 6
+        
+        switch (opcion) {
+            
+            case 3 -> {
+                System.out.println(mapa);
+                
+                System.out.println("Modifique el nuevo origen:");                
+                Coordenada origen = leerCoordenada(leer, mapa);   
+                
+                System.out.println("Modifique el nuevo destino:");
+                Coordenada destino = leerCoordenada(leer, mapa);
+                
+                if (mapa.definirPuntos(origen, destino)) {
+                    System.out.println(VERDE + "Se pudieron cambiar los puntos correctamente." + RESET);
+                    
+                    System.out.println(mapa);
+                }
+                else {
+                    System.out.println(ROJO + "No se pudieron cambiar los puntos.");
+                }
+  
+            } // Fin case 3            
+                        
+            case 4 -> {                
+                System.out.println(mapa);
+                
+                Coordenada posicion = leerCoordenada(leer, mapa);
+                
+                if (mapa.colocarObstaculo(posicion)) {
+                    System.out.println(VERDE + "Obstaculo colocado." + RESET);
+                    
+                    System.out.println(mapa);
+                    
+                } else {
+                    System.out.println(ROJO + "No se pudo colocar el obstaculo." + RESET);
+                }                
+                
+            } // Fin case 4            
+                        
+            case 5 -> {                
+                System.out.println(mapa);
+                
+                Coordenada posicion = leerCoordenada(leer, mapa);
+                
+                if (mapa.quitarObstaculo(posicion)) {
+                    System.out.println(VERDE + "Se pudo quitar el obstaculo correctamente." + RESET);
+                    
+                    System.out.println(mapa);
+                    
+                } else {
+                    System.out.println(ROJO + "No se pudo quitar el obstaculo." + RESET);
+                }
+                
+                
+            } // Fin case 5            
+                        
+            case 6 -> {
+                String mensaje_cambios = "Ingrese la cantidad de obstaculos aleatorios: ";
+                
+                int disponibles =  mapa.getColumnas() * mapa.getFilas() - 2 - mapa.contarObstaculos();
+                
+                if (disponibles == 0) {
+                    System.out.println(ROJO + "No hay espacios disponibles." + RESET);
+                    break;
+                }
+                
+                int cantidad_cambios = leerEntero(leer, 1, disponibles, mensaje_cambios);
+                
+                if (mapa.generarObstaculos(cantidad_cambios)) {
+                    System.out.printf(VERDE + "Se pudieron generar %d obstaculos "
+                                      + "aleatorios correctamente.%n" + RESET, cantidad_cambios);
+                    
+                    System.out.println(mapa);
+                    
+                } else {
+                    System.out.println(ROJO + "No se pudo generar los obstaculos." + RESET);
+                }
+                       
+                
+            } // Fin case 6
+        }
+       
     }
     
     
