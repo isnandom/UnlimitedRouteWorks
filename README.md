@@ -45,8 +45,6 @@ El mapa inicial es de 5 × 5. Puedes elegir de 2 a 50 filas y columnas, consulta
 | --- | --- | --- |
 | [UnlimitedRouteWorks.jar](https://github.com/isnandom/UnlimitedRouteWorks/releases/download/v1.0.0/UnlimitedRouteWorks.jar) | [UnlimitedRouteWorks_Documentacion.zip](https://github.com/isnandom/UnlimitedRouteWorks/releases/download/v1.0.0/UnlimitedRouteWorks_Documentacion.zip) | [ZIP](https://github.com/isnandom/UnlimitedRouteWorks/archive/refs/tags/v1.0.0.zip) · [TAR.GZ](https://github.com/isnandom/UnlimitedRouteWorks/archive/refs/tags/v1.0.0.tar.gz) |
 
-El [repositorio](https://github.com/isnandom/UnlimitedRouteWorks) es privado. Para descargar los archivos o clonar el proyecto necesitas una cuenta de GitHub con acceso.
-
 **Con el JAR.** Descarga el programa y abre una terminal compatible con colores ANSI en la carpeta donde lo guardaste.
 
 ```bash
@@ -67,31 +65,26 @@ En Apache NetBeans, elige **File → Open Project**, selecciona la carpeta que c
 
 ## Cómo encuentra la ruta
 
-La búsqueda en anchura (*Breadth-First Search*, BFS) explora por niveles. Primero visita las casillas a un paso de `A`, luego las que están a dos, y así sucesivamente. Como moverse en horizontal o en vertical cuesta lo mismo, un camino más corto habría llegado en un nivel anterior. La primera distancia asignada a cada casilla es la mínima.
+**Si A y B están en la misma fila, ¿por qué hacen falta 12 pasos?** En línea recta serían 6, pero hay un muro en medio. Para pasar por el hueco hay que bajar 3 filas y luego subirlas de nuevo. Esos son los 6 pasos extra.
 
-![Distancias calculadas en el mapa de la demostración al avanzar tres niveles, al sacar B de la cola y al reconstruir el camino](assets/niveles.png)
+![A la izquierda, las casillas que se alcanzan desde A en uno, dos o tres pasos. A la derecha, el camino pasa por la abertura en el paso 6 y llega a B en el 12.](assets/niveles.png)
 
-1. **Preparar el mapa.** `Mapa` guarda el terreno en un `char[][]`. En otra matriz, `int[][] distancias`, `Navegacion` marca las casillas pendientes de descubrir con `-1` y el origen con `0`.
-2. **Explorar por niveles.** Un `ArrayList<Coordenada>` funciona como cola. Cada `remove(0)` suma una posición explorada. Si es el destino, la búsqueda termina. En caso contrario, `obtenerVecinos` revisa arriba, abajo, izquierda y derecha, en ese orden. Solo entran en la cola los vecinos libres, dentro del mapa y aún sin distancia. Se les asigna la distancia actual más uno.
-3. **Volver desde B.** `reconstruirRecorrido` elige el primer vecino con una unidad menos de distancia y lo inserta al principio de la lista hasta llegar a `A`. Si se agota la cola y `B` sigue en `-1`, la ruta queda vacía y la consola muestra «No disponible» como distancia.
+¿Cómo encuentra URW el hueco? Empieza en `A` y marca con un **1** todas las casillas libres a las que puede llegar en un movimiento, sin diagonales. Desde esas casillas marca con un **2** las nuevas que alcanza. Luego sigue con el **3**, y así hasta llegar a `B` o quedarse sin casillas por revisar. Las franjas rojas son obstáculos.
 
-**¿Por qué hay 39 casillas numeradas y solo 37 exploradas?** Cuando salió `B` de la cola, las casillas `(4, 8)` y `(5, 9)` ya tenían distancia, pero seguían en espera. El contador incluye a `B` y excluye esas dos posiciones.
+Así funciona la **búsqueda en anchura** (*Breadth-First Search*, BFS). Como cada movimiento cuesta un paso, el programa prueba todas las distancias menores antes de llegar a 12. Si hubiera un camino de 11 pasos, ya lo habría encontrado.
+
+Para dibujar la ruta, URW lee los números al revés. Desde `B` busca una casilla vecina con un 11, después una con un 10 y así hasta volver a `A`. Si cerramos el hueco, la búsqueda se queda del lado izquierdo y el programa indica que no hay ruta.
 
 <details>
-<summary>Flujo de búsqueda y costo de usar ArrayList</summary>
+<summary>¿Cómo lo programamos en Java?</summary>
 
-```mermaid
-flowchart TD
-    A["Recibir mapa y encolar el origen"] --> B{"¿Quedan posiciones?"}
-    B -->|Sí| C["Sacar la primera y contarla"]
-    C --> D{"¿Es el destino?"}
-    D -->|No| E["Asignar distancia y encolar vecinos nuevos"]
-    E --> B
-    D -->|Sí| F["Reconstruir el recorrido desde B"]
-    B -->|No| G["Devolver una ruta vacía"]
-```
+En `Navegacion.buscarRuta` usamos una segunda matriz, `int[][] distancias`, para poder marcar las casillas sin modificar el terreno de `Mapa`. El origen empieza en `0` y las demás posiciones en `-1`.
 
-Cada casilla entra en la cola como máximo una vez. Aun así, `remove(0)` desplaza los elementos restantes y `add(0, vecino)` hace algo parecido durante la reconstrucción. Para un mapa de *N* casillas, una cota superior conservadora de esta búsqueda es **O(N²)** en tiempo y **O(N)** en espacio auxiliar.
+Usamos un `ArrayList<Coordenada>` como cola. Sacamos la primera posición con `remove(0)` y la contamos como explorada. Si es el destino, terminamos. En caso contrario, `obtenerVecinos` revisa arriba, abajo, izquierda y derecha. A cada vecino libre dentro del mapa que siga en `-1` le asignamos la distancia actual más uno y lo agregamos al final de la cola.
+
+Por eso la consola muestra **37 posiciones exploradas** aunque la ruta tenga solo **12 movimientos**. El contador incluye las casillas que revisamos por otros caminos, además del origen y el destino.
+
+Si llegamos a `B`, `reconstruirRecorrido` busca en cada paso el primer vecino cuya distancia sea una unidad menor y lo inserta al inicio de la lista. Si la cola se vacía y `B` sigue en `-1`, devolvemos una `Ruta` con el recorrido vacío.
 
 </details>
 
@@ -112,19 +105,7 @@ Los lotes se acumulan durante la sesión. Usa **11** para reiniciar las estadís
 
 ## Arquitectura
 
-En el paquete `app`, tanto la opción **8** como la **9** llaman a `Navegacion.buscarRuta(mapa)`. Lo que cambia es quién recibe el resultado.
-
-```mermaid
-flowchart TD
-    M["Main"] -->|edita| T["Mapa"]
-    M -->|ejecuta| N["Navegacion"]
-    M -->|registra resultados en| S["Simulacion"]
-    N -->|consulta| T
-    N -->|devuelve| R["Ruta"]
-    S -->|guarda| R
-    T -->|origen y destino| C["Coordenada"]
-    R -->|recorrido| C
-```
+Al elegir **8** en el menú, `Main` le pasa el mapa a `Navegacion` y muestra la ruta que recibe. Con **9** repetimos esa misma búsqueda en cada terreno aleatorio y guardamos los resultados en `Simulacion` para calcular el reporte.
 
 | Clase | Responsabilidad |
 | --- | --- |
