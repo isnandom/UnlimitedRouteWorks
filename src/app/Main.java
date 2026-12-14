@@ -7,25 +7,41 @@ package app;
 import java.util.Scanner;
 
 /**
+ * Maneja el menú de Unlimited Route Works. Desde la consola se puede editar
+ * el terreno, buscar una ruta y consultar los resultados de las simulaciones.
  *
  * @author Ferca
  */
 public class Main {
     
+    /** Lector que comparten las opciones del menú. */
     static Scanner leer = new Scanner(System.in);
     
+    /** Restablece el formato de la consola. */
     public static final String RESET = "\u001B[0m";
+    /** Rojo para los mensajes de error. */
     public static final String ROJO = "\u001B[31m";
+    /** Rojo en negrita para el título y la opción de salida. */
     public static final String ROJO_NEGRITA = "\u001B[1;31m";
+    /** Verde para navegación y operaciones exitosas. */
     public static final String VERDE = "\u001B[32m";
+    /** Color amarillo. */
     public static final String AMARILLO = "\u001B[33m";
+    /** Azul para las opciones del terreno. */
     public static final String AZUL = "\u001B[34m";
+    /** Morado para el mensaje de despedida. */
     public static final String MORADO = "\u001B[35m";
+    /** Color cian. */
     public static final String CYAN = "\u001B[36m";
+    /** Color blanco. */
     public static final String BLANCO = "\u001B[37m";
+    /** Gris para la versión del programa. */
     public static final String GRIS = "\u001B[90m";
     /**
-     * @param args the command line arguments
+     * Empieza con un terreno de 5 por 5 y repite el menú hasta elegir la opción 0.
+     * Las estadísticas se conservan aunque se cree otro terreno desde el menú.
+     *
+     * @param args Argumentos de inicio. El programa no los utiliza.
      */
     public static void main(String[] args) {
         int opcion;
@@ -90,6 +106,7 @@ public class Main {
         
     }
     
+    /** Imprime el nombre y la versión de URW al iniciar. */
     private static void mostrarEncabezado() {
         String menu_encabezado = 
         """
@@ -116,6 +133,7 @@ public class Main {
         
     }
     
+    /** Muestra las opciones del terreno, la navegación y la salida. */
     private static void mostrarMenu() {        
                 
         String menu_terreno = 
@@ -168,6 +186,19 @@ public class Main {
                           + RESET, "=".repeat(53));        
     }
     
+    /**
+     * Pide el dato de nuevo si la línea está vacía, contiene algo distinto de
+     * dígitos o pasa de diez caracteres. Antes de convertir el valor a {@code int},
+     * lo compara con los límites usando un {@code long}.
+     *
+     * @param leer Lector de la consola.
+     * @param min Menor valor permitido.
+     * @param max Mayor valor permitido.
+     * @param mensaje Texto que se muestra al pedir el número.
+     * @return Entero entre ambos límites, incluidos los extremos.
+     * @throws java.util.NoSuchElementException Si se agota la entrada antes de leer un valor válido.
+     * @throws IllegalStateException Si el lector está cerrado.
+     */
     private static int leerEntero(Scanner leer, int min, int max, String mensaje) {            
         String validar_entero;
         int entero = 0;
@@ -211,6 +242,12 @@ public class Main {
         return entero;   
     }
     
+    /**
+     * Pide entre 2 y 50 filas y columnas para el nuevo terreno.
+     *
+     * @param leer Lector de la consola.
+     * @return Mapa sin obstáculos con los puntos en esquinas opuestas.
+     */
     private static Mapa crearMapa(Scanner leer) {
         String mensaje_filas = "Ingrese la cantidad de filas: ";  
         String mensaje_columnas = "Ingrese la cantidad de columnas: ";
@@ -221,6 +258,14 @@ public class Main {
         return new Mapa(filas, columnas);
     }
     
+    /**
+     * Pide una fila y una columna dentro del terreno. A cada valor le resta uno
+     * para pasar de la numeración de la consola a los índices de la matriz.
+     *
+     * @param leer Lector de la consola.
+     * @param mapa Mapa que determina los límites de la posición.
+     * @return Coordenada con índices desde cero.
+     */
     private static Coordenada leerCoordenada(Scanner leer, Mapa mapa) {
         String mensaje_filas = "Ingrese la fila: ";  
         String mensaje_columnas = "Ingrese la columna: ";
@@ -231,6 +276,16 @@ public class Main {
         return new Coordenada(fila - 1, columna - 1);        
     }
     
+    /**
+     * Muestra el terreno y permite cambiar los puntos, colocar o quitar un
+     * obstáculo, generar varios al azar o eliminarlos todos. Para generarlos,
+     * primero calcula cuántos espacios quedan sin contar el origen ni el destino.
+     * Si el cambio se realiza, vuelve a mostrar el mapa.
+     *
+     * @param leer Lector de la consola.
+     * @param mapa Terreno que se va a editar.
+     * @param opcion Opción del menú, de 3 a 7.
+     */
     private static void editarMapa(Scanner leer, Mapa mapa, int opcion) {
         // 3 4 5 6
         
@@ -340,6 +395,14 @@ public class Main {
        
     }
     
+    /**
+     * Busca una ruta en el terreno actual e imprime el mapa y el resultado.
+     * Si no hay solución, muestra el terreno sin marcar pasos. Esta búsqueda
+     * no se suma a las estadísticas de las simulaciones.
+     *
+     * @param mapa Terreno actual.
+     * @param motor Encargado de buscar la ruta.
+     */
     private static void buscarYMostrar(Mapa mapa, Navegacion motor) {
         
         System.out.println();
@@ -350,6 +413,16 @@ public class Main {
         System.out.println(resultado);
     }
     
+    /**
+     * Ejecuta de 1 a 100 búsquedas en terrenos nuevos del mismo tamaño, con
+     * entre 2 y 50 filas y columnas. En cada intento se colocan al azar los
+     * obstáculos solicitados, desde cero hasta llenar todos los espacios salvo
+     * el origen y el destino. Se guarda cada resultado sin cambiar el terreno del menú.
+     *
+     * @param leer Lector de la consola.
+     * @param motor Encargado de buscar la ruta en cada terreno.
+     * @param simulacion Registro al que se agregan los resultados.
+     */
     private static void ejecutarSimulaciones(Scanner leer, Navegacion motor, Simulacion simulacion) {
         
         String mensaje_simulaciones = "Ingrese la cantidad de simulaciones: ";
