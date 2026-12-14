@@ -30,7 +30,12 @@ public class Ruta {
     public Ruta(boolean encontrada, 
             ArrayList<Coordenada> recorrido, int posicionesExploradas){
         
-        this.posicionesExploradas = posicionesExploradas;
+        if (posicionesExploradas < 0) {
+            this.posicionesExploradas = 0;
+            
+        } else {
+            this.posicionesExploradas = posicionesExploradas;
+        }
         
         if(!encontrada || posicionesExploradas < 0 ||
                 recorrido == null || recorrido.isEmpty()){
